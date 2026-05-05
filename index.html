@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rubik's Cube Solver</title>
+  <meta name="description" content="AI-powered Rubik's Cube Solver">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js for 3D Cube -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            cube: {
+              white: "#FFFFFF",
+              yellow: "#FFD500",
+              red: "#B71234",
+              orange: "#FF5800",
+              blue: "#0046AD",
+              green: "#009B48",
+              empty: "#334155"
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="p-4 border-b border-slate-200 dark:border-slate-800 glass-header sticky top-0 z-50 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+      <i class="fa-solid fa-cube text-2xl text-cube-blue"></i>
+      <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-cube-blue to-cube-green">CubeSolver</h1>
+    </div>
+    <button id="theme-toggle" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+      <i class="fa-solid fa-moon dark:hidden"></i>
+      <i class="fa-solid fa-sun hidden dark:block text-yellow-400"></i>
+    </button>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow container mx-auto px-4 py-8 max-w-4xl flex flex-col items-center">
+    
+    <!-- View: Home -->
+    <section id="view-home" class="view-section w-full flex flex-col items-center text-center space-y-8 fade-in active">
+      <h2 class="text-4xl md:text-6xl font-extrabold">Solve Your Cube <br/> <span class="text-cube-blue">In Seconds.</span></h2>
+      <p class="text-lg text-slate-500 max-w-lg">Input your scrambled Rubik's cube using your camera or manually, and our AI will generate a step-by-step 3D solution.</p>
+      
+      <div class="flex flex-col sm:flex-row gap-4 mt-8">
+        <button onclick="switchView('camera')" class="btn-primary flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-white shadow-lg shadow-cube-blue/30">
+          <i class="fa-solid fa-camera"></i> Camera Mode
+        </button>
+        <button onclick="switchView('manual')" class="btn-secondary flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:shadow-md transition">
+          <i class="fa-solid fa-hand-pointer"></i> Manual Input
+        </button>
+      </div>
+
+      <!-- Hero 3D Preview (Optional Decorative) -->
+      <div id="hero-3d" class="w-full h-64 mt-12 rounded-2xl overflow-hidden glass-card"></div>
+    </section>
+
+    <!-- View: Camera Input -->
+    <section id="view-camera" class="view-section w-full hidden flex-col items-center space-y-6 fade-in">
+      <div class="w-full flex justify-between items-center mb-4">
+        <button onclick="switchView('home')" class="text-slate-500 hover:text-cube-blue transition"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <h2 class="text-2xl font-bold">Camera Scan</h2>
+        <div class="w-8"></div> <!-- Spacer -->
+      </div>
+      
+      <p class="text-center text-slate-500">Show the <span id="camera-current-face" class="font-bold text-cube-blue">Front (Green)</span> face to the camera.</p>
+      
+      <div class="relative w-full max-w-sm aspect-square bg-slate-200 dark:bg-slate-800 rounded-xl overflow-hidden shadow-inner">
+        <video id="webcam" class="w-full h-full object-cover" autoplay playsinline></video>
+        <canvas id="webcam-canvas" class="hidden"></canvas>
+        <!-- Reticle Grid Overlay -->
+        <div class="absolute inset-0 pointer-events-none grid grid-cols-3 grid-rows-3 gap-1 p-8">
+          <div class="border-2 border-white/50 rounded-sm"></div>
+          <div class="border-2 border-white/50 rounded-sm"></div>
+          <div class="border-2 border-white/50 rounded-sm"></div>
+          <div class="border-2 border-white/50 rounded-sm"></div>
+          <div class="border-2 border-cube-blue/80 rounded-sm relative"><span class="absolute inset-0 flex items-center justify-center text-xs text-white drop-shadow-md">Center</span></div>
+          <div class="border-2 border-white/50 rounded-sm"></div>
+          <div class="border-2 border-white/50 rounded-sm"></div>
+          <div class="border-2 border-white/50 rounded-sm"></div>
+          <div class="border-2 border-white/50 rounded-sm"></div>
+        </div>
+      </div>
+
+      <div class="flex gap-4">
+        <button id="capture-btn" class="btn-primary px-8 py-3 rounded-xl font-semibold text-white shadow-lg">Scan Face</button>
+      </div>
+
+      <div id="camera-preview" class="grid grid-cols-3 gap-1 mt-4 p-2 bg-slate-200 dark:bg-slate-800 rounded-lg">
+         <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- View: Manual Input -->
+    <section id="view-manual" class="view-section w-full hidden flex-col items-center space-y-6 fade-in">
+      <div class="w-full flex justify-between items-center mb-4">
+        <button onclick="switchView('home')" class="text-slate-500 hover:text-cube-blue transition"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <h2 class="text-2xl font-bold">Manual Input</h2>
+        <div class="w-8"></div>
+      </div>
+      
+      <p class="text-center text-slate-500 text-sm mb-4">Select a color below, then click on the cube net to paint the faces.</p>
+
+      <!-- Color Palette -->
+      <div class="flex gap-2 p-3 glass-card rounded-2xl shadow-sm mb-6 flex-wrap justify-center">
+        <div class="color-picker-btn w-10 h-10 rounded-full cursor-pointer border-2 border-transparent hover:scale-110 transition shadow-sm" style="background-color: #FFFFFF" data-color="white"></div>
+        <div class="color-picker-btn w-10 h-10 rounded-full cursor-pointer border-2 border-transparent hover:scale-110 transition shadow-sm" style="background-color: #FFD500" data-color="yellow"></div>
+        <div class="color-picker-btn w-10 h-10 rounded-full cursor-pointer border-2 border-transparent hover:scale-110 transition shadow-sm" style="background-color: #B71234" data-color="red"></div>
+        <div class="color-picker-btn w-10 h-10 rounded-full cursor-pointer border-2 border-transparent hover:scale-110 transition shadow-sm" style="background-color: #FF5800" data-color="orange"></div>
+        <div class="color-picker-btn w-10 h-10 rounded-full cursor-pointer border-2 border-transparent hover:scale-110 transition shadow-sm" style="background-color: #0046AD" data-color="blue"></div>
+        <div class="color-picker-btn w-10 h-10 rounded-full cursor-pointer border-2 border-transparent hover:scale-110 transition shadow-sm" style="background-color: #009B48" data-color="green"></div>
+      </div>
+
+      <!-- 2D Cube Net -->
+      <div id="cube-net" class="relative select-none overflow-x-auto max-w-full pb-4">
+         <!-- Generated by JS -->
+      </div>
+
+      <div class="flex gap-4 w-full max-w-sm mt-4">
+        <button onclick="resetNet()" class="flex-1 py-3 rounded-xl font-semibold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition">Reset</button>
+        <button id="solve-btn" class="flex-1 btn-primary py-3 rounded-xl font-semibold text-white shadow-lg disabled:opacity-50 flex justify-center items-center gap-2">
+          <span>Solve</span>
+          <i class="fa-solid fa-wand-magic-sparkles hidden" id="solve-spinner"></i>
+        </button>
+      </div>
+      <p id="manual-error" class="text-red-500 text-sm font-semibold hidden"></p>
+    </section>
+
+    <!-- View: Solution -->
+    <section id="view-solution" class="view-section w-full hidden flex-col items-center space-y-6 fade-in">
+      <div class="w-full flex justify-between items-center mb-4">
+        <button onclick="switchView('manual')" class="text-slate-500 hover:text-cube-blue transition"><i class="fa-solid fa-arrow-left"></i> Edit</button>
+        <h2 class="text-2xl font-bold">Solution</h2>
+        <div class="w-8"></div>
+      </div>
+
+      <!-- 3D Player -->
+      <div id="solution-3d" class="w-full max-w-md aspect-square rounded-2xl overflow-hidden glass-card shadow-lg relative">
+        <!-- 3D Canvas injected here -->
+        <div id="loading-overlay" class="absolute inset-0 bg-slate-900/50 flex items-center justify-center backdrop-blur-sm z-10 hidden">
+           <i class="fa-solid fa-spinner fa-spin text-white text-3xl"></i>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-6 glass-card px-6 py-4 rounded-2xl w-full max-w-md justify-center shadow-md">
+        <button id="ctrl-prev" class="text-2xl text-slate-500 hover:text-cube-blue transition disabled:opacity-50"><i class="fa-solid fa-backward-step"></i></button>
+        <button id="ctrl-play" class="text-4xl text-cube-blue hover:scale-110 transition drop-shadow-md"><i class="fa-solid fa-circle-play"></i></button>
+        <button id="ctrl-next" class="text-2xl text-slate-500 hover:text-cube-blue transition disabled:opacity-50"><i class="fa-solid fa-forward-step"></i></button>
+      </div>
+
+      <!-- Step text -->
+      <div class="text-center w-full max-w-md">
+        <p class="text-sm font-semibold text-slate-400 mb-1">Step <span id="step-counter">0</span> of <span id="total-steps">0</span></p>
+        <div class="text-2xl font-bold text-slate-800 dark:text-white p-4 glass-card rounded-xl shadow-sm min-h-[5rem] flex items-center justify-center" id="move-description">
+          Ready to solve!
+        </div>
+      </div>
+
+      <!-- Scroller of steps -->
+      <div id="solution-steps" class="flex gap-2 overflow-x-auto w-full max-w-md pb-4 pt-2 snap-x">
+        <!-- Steps JS populated -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-6 text-center text-slate-500 text-sm border-t border-slate-200 dark:border-slate-800 mt-auto">
+    <p>Built with <i class="fa-solid fa-heart text-cube-red mx-1"></i> for Pulkit Agrawal</p>
+  </footer>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

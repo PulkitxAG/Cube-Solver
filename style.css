@@ -1,0 +1,153 @@
+/* Custom Styles & Utilities */
+
+.glass-header {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.dark .glass-header {
+  background: rgba(15, 23, 42, 0.8);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.dark .glass-card {
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0046AD, #009B48);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 70, 173, 0.4);
+}
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.fade-in {
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+}
+.fade-in.active {
+  opacity: 1;
+}
+
+/* 2D Cube Net Layout */
+.cube-net-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 3rem);
+  grid-template-rows: repeat(3, 3rem);
+  gap: 0.5rem;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.face-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2px;
+  background: #1e293b;
+  padding: 3px;
+  border-radius: 6px;
+  width: 3rem;
+  height: 3rem;
+}
+
+/* We will make the actual cell size via JS or specific classes */
+.face-grid.large {
+  width: 6rem;
+  height: 6rem;
+}
+.net-container {
+  display: grid;
+  /* 
+    Net layout:
+         U
+      L  F  R  B
+         D
+  */
+  grid-template-areas:
+    ".    up   .    ."
+    "left front right back"
+    ".    down .    .";
+  gap: 0.5rem;
+}
+
+.face-up { grid-area: up; }
+.face-left { grid-area: left; }
+.face-front { grid-area: front; }
+.face-right { grid-area: right; }
+.face-back { grid-area: back; }
+.face-down { grid-area: down; }
+
+.facelet {
+  background-color: #334155;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: transform 0.1s, filter 0.2s;
+}
+.facelet:hover {
+  filter: brightness(1.2);
+}
+.facelet:active {
+  transform: scale(0.9);
+}
+/* Center pieces are unclickable */
+.facelet.center {
+  cursor: default;
+}
+.facelet.center:hover {
+  filter: none;
+}
+.facelet.center:active {
+  transform: none;
+}
+
+.color-selected {
+  border-color: #slate-800;
+  transform: scale(1.1);
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.2);
+}
+.dark .color-selected {
+  border-color: white;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.4);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Solution Steps Highlight */
+.step-item {
+  min-width: 4rem;
+  transition: all 0.3s ease;
+}
+.step-item.active {
+  background: #0046AD;
+  color: white;
+  transform: scale(1.1);
+}
